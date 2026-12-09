@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Conveyance Bill</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--red:#c0121a;--red-d:#9a0e15;--ink:#1a1a1f;--muted:#6b7280;--line:#e4e6eb;--bg:#f2f3f6;--card:#fff;--ok:#167a3c;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;font-family:"Inter","Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;}
+  .appbar{background:linear-gradient(135deg,var(--red),var(--red-d));color:#fff;padding:14px 16px;position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(0,0,0,.12);}
+  .appbar .brand{display:flex;align-items:center;gap:10px;}
+  .appbar .logo{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.3);}
+  .appbar h1{font-size:16px;margin:0;font-weight:700;line-height:1.1;}
+  .appbar small{opacity:.9;font-size:11px;display:block;}
+  .tabs{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:62px;z-index:29;}
+  .tabs button{flex:1;border:0;background:none;padding:12px 2px;font-size:13px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;font-family:inherit;}
+  .tabs button.active{color:var(--red);border-bottom-color:var(--red);}
+  main{padding:14px 13px 96px;max-width:780px;margin:0 auto;}
+  .card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:13px;box-shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);}
+  .card h2{margin:0 0 12px;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:7px;font-weight:700;}
+  .card h2 .ic{width:22px;height:22px;color:var(--red);}
+  label{display:block;font-size:12px;color:var(--muted);margin:9px 0 4px;font-weight:600;}
+  input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink);transition:border .15s,box-shadow .15s;}
+  input:focus,select:focus,textarea:focus{outline:0;border-color:var(--red);box-shadow:0 0 0 3px rgba(192,18,26,.1);}
+  input[type=date]{min-height:44px;}
+  .row{display:flex;gap:9px;}
+  .row>*{flex:1;min-width:0;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:12px 15px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .08s,filter .15s;}
+  .btn:active{transform:scale(.97);}
+  .btn-red{background:var(--red);color:#fff;}
+  .btn-red:hover{filter:brightness(1.07);}
+  .btn-ghost{background:#eef0f4;color:#374151;}
+  .btn-sm{padding:8px 11px;font-size:12.5px;border-radius:8px;}
+  .btn-full{width:100%;}
+  table.grid{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin-top:8px;}
+  table.grid th{background:#f8f4f4;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;padding:7px 5px;text-align:left;}
+  table.grid td{padding:4px 3px;border-bottom:1px solid #f0f1f4;}
+  table.grid td input,table.grid td select{padding:8px;font-size:13px;border-radius:7px;}
+  table.grid td.amt{width:72px;}
+  table.grid td.del{width:34px;text-align:center;}
+  .trash{background:none;border:0;color:#b91c1c;font-size:17px;cursor:pointer;padding:4px;}
+  .daytotal{text-align:right;font-weight:700;font-size:13px;margin-top:8px;color:var(--ink);}
+  .dayblock{border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:12px;background:#fcfcfd;}
+  .dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;}
+  .pill{display:inline-flex;align-items:center;background:#fbeaea;color:var(--red);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;white-space:nowrap;}
+  .muted{color:var(--muted);font-size:12.5px;line-height:1.5;}
+  .fab{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:11px 13px;display:flex;gap:9px;max-width:780px;margin:0 auto;z-index:28;box-shadow:0 -2px 12px rgba(0,0,0,.05);}
+  .fab .btn{flex:1;}
+  .hide{display:none!important;}
+  .daynav{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;scrollbar-width:thin;}
+  .daynav button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:22px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;color:#374151;}
+  .daynav button.active{background:var(--red);color:#fff;border-color:var(--red);}
+  .daynav button.add{background:#eafaf0;color:var(--ok);border-color:#bfe8cf;}
+  .check{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px;background:#f6f3fd;border-radius:9px;font-size:13px;font-weight:600;color:#4b3b8f;cursor:pointer;}
+  .check input{width:auto;}
+  .help ol,.help ul{font-size:13.5px;line-height:1.7;padding-left:20px;margin:6px 0;}
+  code{background:#eef0f4;padding:2px 6px;border-radius:5px;font-size:12.5px;color:var(--red-d);}
+  .chipset{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;}
+  .chipset button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font-size:12.5px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px;}
+  .chipset button span{color:#b91c1c;font-weight:700;}
+  .signlist .row{margin-bottom:7px;align-items:center;}
+  .signlist .row .btn{flex:0 0 auto;}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:14px;}
+  .divider{height:1px;background:var(--line);margin:12px 0;}
+  .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#1a1a1f;color:#fff;padding:11px 18px;border-radius:24px;font-size:13.5px;z-index:99;box-shadow:0 4px 16px rgba(0,0,0,.25);font-weight:600;}
+
+  /* ---------- PRINT / PDF ---------- */
+  #print-area{display:none;}
+  @media print{
+    @page{size:A4;margin:11mm 11mm 9mm;}
+    body{background:#fff;}
+    .appbar,.tabs,.fab,main,.toast{display:none!important;}
+    #print-area{display:block!important;}
+    .sheet{page-break-after:always;}
+    .sheet:last-child{page-break-after:auto;}
+  }
+  .sheet{font-family:"Times New Roman",Georgia,serif;color:#000;background:#fff;}
+  .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #c0121a;padding-bottom:7px;margin-bottom:4px;}
+  .ph .co{font-size:18px;font-weight:bold;color:#c0121a;letter-spacing:.5px;}
+  .ph .addr{font-size:10px;color:#333;margin-top:1px;}
+  .ph .logo{font-size:20px;font-weight:bold;color:#fff;background:#c0121a;padding:5px 11px;border-radius:5px;}
+  .doctitle{text-align:center;font-size:13px;font-weight:bold;text-decoration:underline;margin:9px 0 7px;letter-spacing:1.5px;}
+  .lc-block{margin-bottom:11px;}
+  .lc-line{display:flex;justify-content:space-between;font-size:12px;border-bottom:1px dotted #999;padding:3px 0;}
+  .lc-words{font-size:11px;font-style:italic;color:#333;padding:2px 0 6px;}
+  table.pt{width:100%;border-collapse:collapse;font-size:10.5px;margin:4px 0;}
+  table.pt th,table.pt td{border:1px solid #000;padding:3px 5px;}
+  table.pt th{background:#f0e0e0;text-align:center;}
+  table.pt td.r{text-align:right;}
+  table.pt td.c{text-align:center;}
+  table.pt tr.tot td{font-weight:bold;background:#faf4f4;}
+  table.pt tr.grand td{font-weight:bold;background:#f0e0e0;}
+  .sign-row{display:flex;justify-content:space-between;margin-top:30px;font-size:9.5px;gap:8px;}
+  .sign-row .sb{flex:1;text-align:center;border-top:1px solid #000;padding-top:3px;}
+  .meta-tbl{width:100%;border-collapse:collapse;font-size:11px;margin:6px 0;}
+  .meta-tbl td{padding:3px 5px;border:1px solid #bbb;}
+  .meta-tbl td.lbl{font-weight:bold;width:14%;background:#f7f7f7;}
+  .summary-note{font-size:11px;font-style:italic;margin:5px 0;}
+  .pgnote{text-align:right;font-size:9px;color:#555;margin-top:5px;}
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <div class="brand">
+    <div class="logo" id="bar-logo">RD</div>
+    <div><h1>Conveyance Bill</h1><small id="who">—</small></div>
+  </div>
+</div>
+
+<nav class="tabs">
+  <button class="active" data-tab="bill" onclick="switchTab('bill',this)">বিল</button>
+  <button data-tab="profile" onclick="switchTab('profile',this)">প্রোফাইল</button>
+  <button data-tab="places" onclick="switchTab('places',this)">এলাকা</button>
+  <button data-tab="help" onclick="switchTab('help',this)">সাহায্য</button>
+</nav>
+
+<main>
+  <!-- BILL -->
+  <section id="tab-bill">
+    <div class="card">
+      <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>সময়কাল ও উদ্দেশ্য</h2>
+      <div class="row">
+        <div><label>শুরুর তারিখ</label><input type="date" id="period-from"></div>
+        <div><label>শেষ তারিখ</label><input type="date" id="period-to"></div>
+      </div>
+      <label>উদ্দেশ্য (Purpose)</label>
+      <input id="purpose" value="Visit for New Mac Client Sale, Relation Build-up.">
+      <label>জমাদানের তারিখ (Submission Date)</label>
+      <input type="date" id="submit-date">
+    </div>
+    <div class="card">
+      <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>দিন অনুযায়ী বিল</h2>
+      <div class="daynav" id="daynav"></div>
+      <div id="day-editor"></div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="tab-profile" class="hide">
+    <div class="card">
+      <h2>আপনার তথ্য</h2>
+      <p class="muted" style="margin-top:-6px">একবার দিন — ফোনে সংরক্ষিত থাকবে।</p>
+      <label>নাম (Name)</label><input id="p-name" placeholder="Md. Farid Ahmed">
+      <div class="row">
+        <div><label>আইডি (ID)</label><input id="p-id" placeholder="1158"></div>
+        <div><label>পদবি</label><input id="p-desig" placeholder="Senior Executive"></div>
+      </div>
+      <label>বিভাগ (Department)</label><input id="p-dept" placeholder="Sales & Marketing">
+    </div>
+    <div class="card">
+      <h2>কোম্পানি (হেডার)</h2>
+      <label>কোম্পানির নাম</label><input id="c-name" placeholder="RED DATA (PVT.) LIMITED">
+      <label>ঠিকানা — Local Conveyance পেজ</label>
+      <input id="c-addr1" placeholder="Flat 4A, House 3B, Road 49, Gulshan 2, Dhaka 1212">
+      <label>ঠিকানা — Tour Bill পেজ</label>
+      <input id="c-addr2" placeholder="Simpletree Attalika (Level-19), 134 Gulshan-2">
+      <label>লোগো টেক্সট (সংক্ষিপ্ত)</label><input id="c-logo" placeholder="RD" maxlength="4">
+    </div>
+    <div class="card">
+      <h2>সাইনের ঘর</h2>
+      <p class="muted" style="margin-top:-6px">প্রতি পেজের নিচে এই ঘরগুলো বসবে। ➕ দিয়ে যোগ, ✕ দিয়ে বাদ।</p>
+      <div class="signlist" id="signlist"></div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:9px" onclick="addSign()">➕ সাইনের ঘর যোগ</button>
+    </div>
+    <button class="btn btn-red btn-full" onclick="saveProfile()">সংরক্ষণ করুন</button>
+  </section>
+
+  <!-- PLACES -->
+  <section id="tab-places" class="hide">
+    <div class="card">
+      <h2>যানবাহন</h2>
+      <div class="row">
+        <input id="new-vehicle" placeholder="নতুন বাহন লিখুন">
+        <button class="btn btn-red btn-sm" style="flex:0 0 auto" onclick="addVehicle()">যোগ</button>
+      </div>
+      <div class="chipset" id="vehicle-chips"></div>
+    </div>
+    <div class="card">
+      <h2>সেভ করা রুট ও ভাড়া</h2>
+      <p class="muted" style="margin-top:-6px">একবার লেখা রুট মনে রাখা হয়; পরে ঐ রুট দিলে ভাড়া নিজে বসে।</p>
+      <div id="route-memory"></div>
+    </div>
+    <div class="card">
+      <h2>D/A ও হোটেল ডিফল্ট</h2>
+      <div class="row">
+        <div><label>D/A (সাধারণ)</label><input type="number" id="def-da" value="200"></div>
+        <div><label>D/A (টুর)</label><input type="number" id="def-da-tour" value="400"></div>
+      </div>
+      <label>হোটেল (টুর)</label><input type="number" id="def-hotel" value="800">
+      <button class="btn btn-red btn-full" style="margin-top:12px" onclick="saveFareDefaults()">সংরক্ষণ করুন</button>
+    </div>
+  </section>
+
+  <!-- HELP -->
+  <section id="tab-help" class="hide">
+    <div class="card">
+      <h2>ব্যবহারের নিয়ম</h2>
+      <ol class="help">
+        <li><b>প্রোফাইল</b> ট্যাবে নাম, আইডি, কোম্পানি একবার দিন।</li>
+        <li><b>বিল</b> ট্যাবে প্রতিদিনের রুট, বাহন, ভাড়া দিন। একই রুট আগে দিলে ভাড়া নিজে বসে।</li>
+        <li>মিল থাকা দিন <b>📋 নকল</b> দিয়ে কপি করে শুধু তারিখ বদলান।</li>
+        <li><b>PDF / প্রিন্ট</b> চাপলে Local পেজ + Summary পেজ তৈরি হয়; প্রতি পেজে আপনার সাইনের ঘর।</li>
+        <li>প্রিন্ট স্ক্রিনে প্রিন্টার হিসেবে <b>Save as PDF</b> বেছে নিন।</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>ডেটা ব্যাকআপ</h2>
+      <p class="muted" style="margin-top:-6px">ব্রাউজারে ব্যবহার করলে সব তথ্য একটি ফাইলে নামানো যায়। (APK অ্যাপে এই অংশ কাজ নাও করতে পারে।)</p>
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-ghost" onclick="exportData()">⬇ ব্যাকআপ নিন</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('imp').click()">⬆ রিস্টোর</button>
+      </div>
+      <input type="file" id="imp" accept=".json" class="hide" onchange="importData(this)">
+    </div>
+    <button class="btn btn-ghost btn-full" onclick="resetAll()" style="color:#b91c1c">সব ডেটা মুছে ফেলুন</button>
+  </section>
+</main>
+
+<div class="fab" id="fab-bill">
+  <button class="btn btn-red" onclick="doPrint()">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>
+    PDF / প্রিন্ট</button>
+</div>
+
+<div id="print-area"></div>
+
+<script>
+const DB={get:(k,d)=>{try{const v=localStorage.getItem('cb_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set:(k,v)=>localStorage.setItem('cb_'+k,JSON.stringify(v))};
+
+/* ================= DATA ================= */
+let profile=DB.get('profile',{name:'',id:'',desig:'Senior Executive',dept:'Sales & Marketing',
+  cname:'RED DATA (PVT.) LIMITED',caddr1:'Flat 4A, House 3B, Road 49, Gulshan 2, Dhaka 1212',
+  caddr2:'Simpletree Attalika (Level-19), 134 Gulshan-2, Dhaka-1212',clogo:'RD',
+  signs:['Submitted By','Received By','Accounts','Approved By']});
+if(!profile.signs||!profile.signs.length)profile.signs=['Submitted By','Received By','Accounts','Approved By'];
+
+let vehicles=DB.get('vehicles',['Auto','Rickshaw','Van','Bus','Boat','Train','CNG','Other']);
+let routeMem=DB.get('routeMem',{});
+let fareDef=DB.get('fareDef',{da:200,daTour:400,hotel:800});
+let days=DB.get('days',null);
+let activeDay=0;
+
+function newLeg(){return {from:'',to:'',vehicle:vehicles[0]||'Auto',amt:''};}
+function newDay(date){return {date:date||'',tour:false,da:fareDef.da,hotel:0,ta:0,destFrom:'Home',destTo:'',legs:[newLeg()]};}
+if(!days){days=[newDay('')];DB.set('days',days);}
+
+function switchTab(t,btn){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['bill','profile','places','help'].forEach(x=>document.getElementById('tab-'+x).classList.add('hide'));
+  document.getElementById('tab-'+t).classList.remove('hide');
+  document.getElementById('fab-bill').style.display=t==='bill'?'flex':'none';
+  if(t==='places')renderPlaces();
+  if(t==='profile')renderSigns();
+}
+
+/* profile */
+function fillProfile(){
+  const p=profile;
+  pn('p-name',p.name);pn('p-id',p.id);pn('p-desig',p.desig);pn('p-dept',p.dept);
+  pn('c-name',p.cname);pn('c-addr1',p.caddr1);pn('c-addr2',p.caddr2);pn('c-logo',p.clogo);
+  document.getElementById('who').textContent=(p.name||'নাম দিন')+(p.id?' • ID '+p.id:'');
+  document.getElementById('bar-logo').textContent=(p.clogo||'RD').slice(0,4);
+  renderSigns();
+}
+function renderSigns(){
+  const box=document.getElementById('signlist');if(!box)return;box.innerHTML='';
+  profile.signs.forEach((s,i)=>{
+    const r=document.createElement('div');r.className='row';
+    r.innerHTML=`<input value="${esc(s)}" oninput="profile.signs[${i}]=this.value">
+      <button class="btn btn-ghost btn-sm" onclick="delSign(${i})" ${profile.signs.length<=1?'disabled':''}>✕</button>`;
+    box.appendChild(r);
+  });
+}
+function addSign(){profile.signs.push('New Approver');renderSigns();}
+function delSign(i){profile.signs.splice(i,1);renderSigns();}
+function pn(id,v){const e=document.getElementById(id);if(e)e.value=v||'';}
+function gv(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+function saveProfile(){
+  profile={name:gv('p-name'),id:gv('p-id'),desig:gv('p-desig'),dept:gv('p-dept'),
+    cname:gv('c-name'),caddr1:gv('c-addr1'),caddr2:gv('c-addr2'),clogo:gv('c-logo'),
+    signs:profile.signs.map(s=>(s||'').trim()).filter(s=>s)};
+  if(!profile.signs.length)profile.signs=['Submitted By'];
+  DB.set('profile',profile);fillProfile();toast('প্রোফাইল সংরক্ষিত ✓');
+}
+
+/* vehicles / fare */
+function renderPlaces(){
+  const vc=document.getElementById('vehicle-chips');vc.innerHTML='';
+  vehicles.forEach((v,i)=>{const b=document.createElement('button');
+    b.innerHTML=esc(v)+' <span>✕</span>';
+    b.onclick=()=>{vehicles.splice(i,1);DB.set('vehicles',vehicles);renderPlaces();};vc.appendChild(b);});
+  const rm=document.getElementById('route-memory');rm.innerHTML='';
+  const keys=Object.keys(routeMem);
+  if(!keys.length)rm.innerHTML='<div class="empty">এখনো কোনো রুট সেভ হয়নি।</div>';
+  keys.forEach((k,idx)=>{const p=k.split('|');const f=p[0],t=p[1],veh=p[2]||'';
+    const d=document.createElement('div');d.className='row';d.style.marginBottom='7px';
+    d.innerHTML=`<input value="${esc(f+' → '+t+' ('+veh+')')}" disabled style="flex:3">
+      <input type="number" value="${routeMem[k]}" style="flex:1">
+      <button class="btn btn-ghost btn-sm" style="flex:0 0 auto">✕</button>`;
+    d.querySelector('input[type=number]').onchange=function(){routeMem[k]=+this.value;DB.set('routeMem',routeMem);};
+    d.querySelector('button').onclick=function(){delRoute(k);};
+    rm.appendChild(d);});
+  pn('def-da',fareDef.da);pn('def-da-tour',fareDef.daTour);pn('def-hotel',fareDef.hotel);
+}
+function delRoute(k){delete routeMem[k];DB.set('routeMem',routeMem);renderPlaces();}
+function addVehicle(){const v=gv('new-vehicle');if(!v)return;if(!vehicles.includes(v))vehicles.push(v);
+  DB.set('vehicles',vehicles);document.getElementById('new-vehicle').value='';renderPlaces();}
+function saveFareDefaults(){fareDef={da:+gv('def-da')||0,daTour:+gv('def-da-tour')||0,hotel:+gv('def-hotel')||0};
+  DB.set('fareDef',fareDef);toast('ভাতা সংরক্ষিত ✓');}
+
+/* day editor */
+function renderDayNav(){
+  const nav=document.getElementById('daynav');nav.innerHTML='';
+  days.forEach((d,i)=>{const b=document.createElement('button');
+    b.textContent=d.date?fmtShort(d.date):('দিন '+(i+1));
+    if(i===activeDay)b.classList.add('active');
+    b.onclick=()=>{activeDay=i;renderDay();};nav.appendChild(b);});
+  const add=document.createElement('button');add.className='add';add.textContent='+ দিন';
+  add.onclick=()=>{days.push(newDay(''));activeDay=days.length-1;persist();renderDay();};nav.appendChild(add);
+}
+function renderDay(){
+  renderDayNav();
+  const d=days[activeDay];if(!d){document.getElementById('day-editor').innerHTML='';return;}
+  let legRows=d.legs.map((l,li)=>`<tr>
+    <td><input value="${esc(l.from)}" placeholder="হতে" oninput="setLeg(${li},'from',this.value)" list="placeList"></td>
+    <td><input value="${esc(l.to)}" placeholder="পর্যন্ত" oninput="setLeg(${li},'to',this.value)" list="placeList"></td>
+    <td><select onchange="setLeg(${li},'vehicle',this.value)">${vehicles.map(v=>`<option ${v===l.vehicle?'selected':''}>${esc(v)}</option>`).join('')}</select></td>
+    <td class="amt"><input type="number" value="${l.amt}" placeholder="0" oninput="setLeg(${li},'amt',this.value)"></td>
+    <td class="del"><button class="trash" onclick="delLeg(${li})">🗑</button></td></tr>`).join('');
+  const tot=dayTotal(d);
+  document.getElementById('day-editor').innerHTML=`
+    <div class="dayblock">
+      <div class="dhead">
+        <input type="date" value="${d.date}" onchange="setDay('date',this.value)" style="max-width:170px">
+        <span class="pill">মোট ৳${tot}</span>
+      </div>
+      <div class="row">
+        <div><label>গন্তব্য হতে</label><input value="${esc(d.destFrom)}" onchange="setDay('destFrom',this.value)" placeholder="Home"></div>
+        <div><label>গন্তব্য (সামারিতে)</label><input value="${esc(d.destTo)}" onchange="setDay('destTo',this.value)" placeholder="Kurigram, Roumari"></div>
+      </div>
+      <label class="check"><input type="checkbox" ${d.tour?'checked':''} onchange="toggleTour(this.checked)"> এটি টুর (Tour) দিন — D/A ও হোটেল যোগ হবে</label>
+      <table class="grid"><thead><tr><th>হতে</th><th>পর্যন্ত</th><th>বাহন</th><th>ভাড়া</th><th></th></tr></thead>
+        <tbody>${legRows}</tbody></table>
+      <button class="btn btn-ghost btn-sm" style="margin-top:9px" onclick="addLeg()">+ রুট যোগ</button>
+      <div class="divider"></div>
+      <div class="row">
+        <div><label>T/A</label><input type="number" value="${d.ta||0}" onchange="setDay('ta',+this.value)"></div>
+        <div><label>D/A</label><input type="number" value="${d.da||0}" onchange="setDay('da',+this.value)"></div>
+        <div><label>হোটেল</label><input type="number" value="${d.hotel||0}" onchange="setDay('hotel',+this.value)"></div>
+      </div>
+      <div class="daytotal">Local Conveyance: ৳${tot} &nbsp;•&nbsp; দিনের মোট: ৳${tot+(+d.ta||0)+(+d.da||0)+(+d.hotel||0)}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn-ghost btn-sm" onclick="dupDay()">📋 নকল</button>
+        <button class="btn btn-ghost btn-sm" style="color:#b91c1c" onclick="delDay()">এই দিন মুছুন</button>
+      </div>
+    </div>
+    <datalist id="placeList">${placeSuggestions()}</datalist>`;
+}
+function placeSuggestions(){
+  const s=new Set();
+  days.forEach(d=>d.legs.forEach(l=>{if(l.from)s.add(l.from);if(l.to)s.add(l.to);}));
+  Object.keys(routeMem).forEach(k=>{const p=k.split('|');s.add(p[0]);s.add(p[1]);});
+  return [...s].filter(x=>x).map(x=>`<option value="${esc(x)}"></option>`).join('');
+}
+function setDay(k,v){days[activeDay][k]=v;persist();renderDay();}
+function toggleTour(on){const d=days[activeDay];d.tour=on;
+  if(on){d.da=fareDef.daTour;d.hotel=fareDef.hotel;}else{d.da=fareDef.da;d.hotel=0;}persist();renderDay();}
+function setLeg(i,k,v){const d=days[activeDay];d.legs[i][k]=v;const l=d.legs[i];
+  if((k==='from'||k==='to'||k==='vehicle')&&l.from&&l.to){const key=l.from+'|'+l.to+'|'+l.vehicle;
+    if(routeMem[key]!=null&&(l.amt===''||l.amt==null)){l.amt=routeMem[key];renderDay();}}
+  if(k==='amt'&&l.from&&l.to&&v!==''){routeMem[l.from+'|'+l.to+'|'+l.vehicle]=+v;DB.set('routeMem',routeMem);}
+  persist();if(k!=='amt'&&k!=='from'&&k!=='to')renderDay();
+  updatePill();
+}
+function updatePill(){const p=document.querySelector('#day-editor .pill');if(p)p.textContent='মোট ৳'+dayTotal(days[activeDay]);}
+function addLeg(){days[activeDay].legs.push(newLeg());persist();renderDay();}
+function delLeg(i){days[activeDay].legs.splice(i,1);if(!days[activeDay].legs.length)days[activeDay].legs.push(newLeg());persist();renderDay();}
+function dupDay(){const copy=JSON.parse(JSON.stringify(days[activeDay]));copy.date='';
+  days.splice(activeDay+1,0,copy);activeDay++;persist();renderDay();toast('দিন কপি হয়েছে — তারিখ দিন');}
+function delDay(){if(days.length<=1)days[0]=newDay('');else days.splice(activeDay,1);
+  activeDay=Math.max(0,activeDay-1);persist();renderDay();}
+function dayTotal(d){return d.legs.reduce((s,l)=>s+(+l.amt||0),0);}
+
+/* meta */
+function loadBillMeta(){const m=DB.get('billmeta',{});
+  pn('period-from',m.from);pn('period-to',m.to);pn('submit-date',m.submit);
+  pn('purpose',m.purpose||'Visit for New Mac Client Sale, Relation Build-up.');}
+function saveBillMeta(){DB.set('billmeta',{from:gv('period-from'),to:gv('period-to'),submit:gv('submit-date'),purpose:gv('purpose')});}
+document.addEventListener('input',e=>{if(['period-from','period-to','submit-date','purpose'].includes(e.target.id))saveBillMeta();});
+function persist(){DB.set('days',days);}
+
+/* number to words */
+function numWords(n){n=Math.round(n);if(n===0)return'Zero Taka Only';
+  const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  function two(x){return x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:'');}
+  function three(x){return(x>=100?a[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');}
+  let out='';for(const pair of[['Crore',10000000],['Lakh',100000],['Thousand',1000]]){if(n>=pair[1]){out+=three(Math.floor(n/pair[1]))+' '+pair[0]+' ';n%=pair[1];}}
+  if(n>0)out+=three(n);return out.trim()+' Taka Only';}
+
+/* date */
+function fmt(d){if(!d)return'';const p=d.split('-');return p[2]+'.'+p[1]+'.'+p[0].slice(2);}
+function fmtLong(d){if(!d)return'';const p=d.split('-');return p[2]+'-'+p[1]+'-'+p[0];}
+function fmtShort(d){if(!d)return'';const p=d.split('-');return p[2]+'/'+p[1];}
+
+/* print */
+function signRow(){return `<div class="sign-row">${profile.signs.map(s=>`<div class="sb">${esc(s)}</div>`).join('')}</div>`;}
+function headerLocal(){return `<div class="ph"><div><div class="co">${esc(profile.cname)}</div><div class="addr">${esc(profile.caddr1)}</div></div><div class="logo">${esc((profile.clogo||'RD').slice(0,4))}</div></div>`;}
+function headerTour(){return `<div class="ph"><div><div class="co">${esc(profile.cname)}</div><div class="addr">${esc(profile.caddr2)}</div></div><div class="logo">${esc((profile.clogo||'RD').slice(0,4))}</div></div>`;}
+
+function buildPrint(){
+  const PA=document.getElementById('print-area');
+  const dated=days.filter(d=>d.date&&dayTotal(d)>0).sort((a,b)=>a.date.localeCompare(b.date));
+  const use=dated.length?dated:days.filter(d=>dayTotal(d)>0);
+  if(!use.length){toast('অন্তত একটি দিনের তারিখ ও ভাড়া দিন');return false;}
+  let html='';const perPage=6;
+  const totalPages=Math.ceil(use.length/perPage)+1;let pageNo=0;
+  for(let i=0;i<use.length;i+=perPage){
+    pageNo++;const chunk=use.slice(i,i+perPage);
+    html+=`<div class="sheet">${headerLocal()}<div class="doctitle">LOCAL CONVEYANCE BILLS</div>`;
+    chunk.forEach(d=>{
+      html+=`<div class="lc-block"><div class="lc-line"><b>Date: ${fmtLong(d.date)}</b><span>Local Conveyance</span></div>
+        <div class="lc-words">In Words: ${numWords(dayTotal(d))}</div>
+        <table class="pt"><thead><tr><th>Date</th><th>From</th><th>To</th><th>Vehicle</th><th>Amount</th></tr></thead><tbody>`;
+      d.legs.filter(l=>l.from&&l.to).forEach(l=>{html+=`<tr><td class="c">${fmt(d.date)}</td><td>${esc(l.from)}</td><td>${esc(l.to)}</td><td class="c">${esc(l.vehicle)}</td><td class="r">${(+l.amt||0).toFixed(2)}</td></tr>`;});
+      html+=`<tr class="tot"><td colspan="4" class="r">Total</td><td class="r">${dayTotal(d).toFixed(2)}</td></tr></tbody></table></div>`;
+    });
+    const pageLC=chunk.reduce((s,d)=>s+dayTotal(d),0);
+    html+=`<table class="pt"><tbody><tr class="grand"><td class="r" style="width:80%">GRAND TOTAL (এই পেজ)</td><td class="r">${pageLC.toFixed(2)}</td></tr></tbody></table>`;
+    html+=signRow()+`<div class="pgnote">Page ${pageNo} of ${totalPages}</div></div>`;
+  }
+  const grand=use.reduce((s,d)=>s+dayTotal(d)+(+d.ta||0)+(+d.da||0)+(+d.hotel||0),0);
+  html+=`<div class="sheet">${headerTour()}<div class="doctitle">TOUR BILL</div>
+    <table class="meta-tbl">
+      <tr><td class="lbl">Name</td><td>${esc(profile.name)}</td><td class="lbl">Date</td><td>${fmtLong(gv('submit-date'))}</td></tr>
+      <tr><td class="lbl">Employee ID</td><td>${esc(profile.id)}</td><td class="lbl">Designation</td><td>${esc(profile.desig)}</td></tr>
+      <tr><td class="lbl">Purpose</td><td>${esc(gv('purpose'))}</td><td class="lbl">Department</td><td>${esc(profile.dept)}</td></tr>
+    </table>
+    <div class="summary-note">In words: ${numWords(grand)}</div>
+    <table class="pt"><thead><tr><th>Date</th><th>From</th><th>To</th><th>Local Con.</th><th>T/A</th><th>D/A</th><th>Hotel</th><th>Total</th></tr></thead><tbody>`;
+  use.forEach(d=>{const lc=dayTotal(d),t=lc+(+d.ta||0)+(+d.da||0)+(+d.hotel||0);
+    html+=`<tr><td class="c">${fmt(d.date)}</td><td>${esc(d.destFrom||'Home')}</td><td>${esc(d.destTo)||'-'}${d.tour?' ( Tour)':''}</td>
+      <td class="r">${lc}</td><td class="r">${d.ta?d.ta:'-'}</td><td class="r">${d.da||0}</td><td class="r">${d.hotel?d.hotel:'-'}</td><td class="r">${t}</td></tr>`;});
+  html+=`<tr class="grand"><td colspan="7" class="r">TOTAL EXPENSES</td><td class="r">${grand.toFixed(2)}</td></tr>
+    <tr><td colspan="7" class="r">ADVANCE TAKEN</td><td class="r">0.00</td></tr>
+    <tr><td colspan="7" class="r">RECEIVABLE AMOUNT</td><td class="r">0.00</td></tr></tbody></table>
+    ${signRow()}<div class="pgnote">Page ${totalPages} of ${totalPages} — Summary</div></div>`;
+  PA.innerHTML=html;return true;
+}
+function doPrint(){saveBillMeta();if(buildPrint())setTimeout(function(){if(window.AndroidPrint){AndroidPrint.printBill();}else{window.print();}},60);}
+
+/* backup */
+function exportData(){
+  const all={};Object.keys(localStorage).forEach(k=>{if(k.indexOf('cb_')===0)all[k]=localStorage.getItem(k);});
+  const blob=new Blob([JSON.stringify(all)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='conveyance-backup.json';a.click();toast('ব্যাকআপ ডাউনলোড হচ্ছে');
+}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(r.result);Object.keys(o).forEach(k=>{if(k.indexOf('cb_')===0)localStorage.setItem(k,o[k]);});
+    toast('রিস্টোর সম্পন্ন');setTimeout(()=>location.reload(),700);}catch(e){toast('ফাইল পড়া গেল না');}};r.readAsText(f);}
+
+/* utils */
+function esc(s){return(s||'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),1900);}
+function resetAll(){if(confirm('সব ডেটা মুছে যাবে — নিশ্চিত?')){localStorage.clear();location.reload();}}
+
+/* init */
+fillProfile();loadBillMeta();renderDay();
+</script>
+</body>
+</html>
