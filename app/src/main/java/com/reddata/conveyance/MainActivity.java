@@ -1,3 +1,4 @@
+
 package com.reddata.conveyance;
 
 import android.app.Activity;
@@ -18,22 +19,27 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        webView = new WebView(this);
-        setContentView(webView);
+        try {
+            webView = new WebView(this);
+            setContentView(webView);
 
-        webView.getSettings().setJavaScriptEnabled(true);
-        webView.getSettings().setDomStorageEnabled(true);
-        webView.getSettings().setAllowFileAccess(true);
-        webView.getSettings().setAllowContentAccess(true);
+            webView.getSettings().setJavaScriptEnabled(true);
+            webView.getSettings().setDomStorageEnabled(true);
+            webView.getSettings().setAllowFileAccess(true);
+            webView.getSettings().setAllowContentAccess(true);
 
-        webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
+            webView.setWebViewClient(new WebViewClient());
+            webView.setWebChromeClient(new WebChromeClient());
 
-        webView.addJavascriptInterface(
-            new AndroidPrintBridge(), "AndroidPrint"
-        );
+            webView.addJavascriptInterface(
+                new AndroidPrintBridge(), "AndroidPrint"
+            );
 
-        webView.loadUrl("file:///android_asset/index.html");
+            webView.loadUrl("file:///android_asset/index.html");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private class AndroidPrintBridge {
@@ -41,6 +47,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void printBill() {
             runOnUiThread(() -> {
+                if (webView == null) return;
+
                 PrintManager manager =
                     (PrintManager) getSystemService(Context.PRINT_SERVICE);
 
