@@ -81,23 +81,25 @@
   .ph .co{font-size:19px;font-weight:bold;color:#a51d22;letter-spacing:.3px;}
   .ph .addr{font-size:11px;color:#555;margin-top:3px;}
   .ph .logo{display:none;}
-  .doctitle{text-align:center;font-size:13px;font-weight:bold;text-decoration:underline;margin:9px 0 7px;letter-spacing:1.5px;}
+  .doctitle{text-align:center;font-size:13px;font-weight:bold;text-decoration:none;margin:9px 0 7px;letter-spacing:1.5px;}
+  .doctitle.local-title{text-decoration:underline;}
+  .doctitle.tour-title{text-decoration:none;}
   .lc-block{margin-bottom:11px;}
-  .lc-line{display:flex;justify-content:space-between;font-size:12px;border-bottom:1px dotted #999;padding:3px 0;}
-  .lc-words{font-size:11px;font-style:italic;color:#333;padding:2px 0 6px;}
+  .lc-line{display:flex;justify-content:flex-start;gap:7px;font-size:12px;border:0;padding:3px 0;}
+  .lc-words{font-size:11px;font-style:italic;color:#333;padding:3px 0 8px;text-align:right;}
   table.pt{width:100%;border-collapse:collapse;font-size:10.5px;margin:4px 0;}
   table.pt th,table.pt td{border:1px solid #000;padding:3px 5px;}
-  table.pt th{background:#f0e0e0;text-align:center;}
+  table.pt th{background:#fff;text-align:center;}
   table.pt td.r{text-align:right;}
   table.pt td.c{text-align:center;}
-  table.pt tr.tot td{font-weight:bold;background:#faf4f4;}
-  table.pt tr.grand td{font-weight:bold;background:#f0e0e0;}
+  table.pt tr.tot td{font-weight:bold;background:#fff;}
+  table.pt tr.grand td{font-weight:bold;background:#fff;}
   .sign-row{display:flex;justify-content:space-between;margin-top:30px;font-size:9.5px;gap:8px;}
   .sign-row .sb{flex:1;text-align:center;border-top:1px solid #000;padding-top:3px;}
   .meta-tbl{width:100%;border-collapse:collapse;font-size:11px;margin:6px 0;}
   .meta-tbl td{padding:3px 5px;border:1px solid #bbb;}
-  .meta-tbl td.lbl{font-weight:bold;width:14%;background:#f7f7f7;}
-  .summary-note{font-size:11px;font-style:italic;margin:5px 0;}
+  .meta-tbl td.lbl{font-weight:bold;width:14%;background:#fff;}
+  .summary-note{font-size:11px;font-style:italic;margin:5px 0;text-align:right;}
   .pgnote{display:none!important;}
   .sheet{padding:0;}
   .doctitle{font-size:15px;margin:12px 0 10px;}
@@ -428,42 +430,43 @@ function buildPrint(){
   const dated=days.filter(d=>d.date&&dayTotal(d)>0).sort((a,b)=>a.date.localeCompare(b.date));
   const use=dated.length?dated:days.filter(d=>dayTotal(d)>0);
   if(!use.length){toast('অন্তত একটি দিনের তারিখ ও ভাড়া দিন');return false;}
-
   let html='';
   const grand=use.reduce((s,d)=>s+dayTotal(d)+(+d.ta||0)+(+d.da||0)+(+d.hotel||0),0);
+  const monthDate=use.find(d=>d.date)?.date||'';
+  const monthLabel=monthDate?new Date(monthDate+'T00:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}).toUpperCase():'';
 
-  /* TOUR BILL — first page */
-  html+=`<div class="sheet">${headerTour()}<div class="doctitle">TOUR BILL</div>
+  /* TOUR BILL */
+  html+=`<div class="sheet">${headerTour()}<div class="doctitle tour-title">TOUR BILL${monthLabel?' - '+monthLabel:''}</div>
     <table class="meta-tbl">
-      <tr><td class="lbl">Name</td><td>${esc(profile.name)}</td><td class="lbl">Date</td><td>${fmtLong(gv('submit-date'))}</td></tr>
-      <tr><td class="lbl">Employee ID</td><td>${esc(profile.id)}</td><td class="lbl">Designation</td><td>${esc(profile.desig)}</td></tr>
-      <tr><td class="lbl">Purpose</td><td>${esc(gv('purpose'))}</td><td class="lbl">Department</td><td>${esc(profile.dept)}</td></tr>
+      <tr><td class="lbl">Name :</td><td>${esc(profile.name)}</td><td class="lbl">Date :</td><td>${fmtLong(gv('submit-date'))}</td></tr>
+      <tr><td class="lbl">Employee ID :</td><td>${esc(profile.id)}</td><td class="lbl">Designation :</td><td>${esc(profile.desig)}</td></tr>
+      <tr><td class="lbl">Purpose :</td><td>${esc(gv('purpose'))}</td><td class="lbl">Department :</td><td>${esc(profile.dept)}</td></tr>
     </table>
-    <div class="summary-note">In words: ${numWords(grand)}</div>
-    <table class="pt"><thead><tr><th>Date</th><th>From</th><th>To</th><th>Local Con.</th><th>T/A</th><th>D/A</th><th>Hotel</th><th>Total</th></tr></thead><tbody>`;
+    <b style="font-size:11px">EXPENSES DETAILS:</b>
+    <table class="pt"><thead><tr><th>Date</th><th>From</th><th>To</th><th>Local<br>Con.</th><th>T/A</th><th>D/A</th><th>Hotel</th><th>Total</th></tr></thead><tbody>`;
   use.forEach(d=>{const lc=dayTotal(d),t=lc+(+d.ta||0)+(+d.da||0)+(+d.hotel||0);
     html+=`<tr><td class="c">${fmt(d.date)}</td><td>${esc(d.destFrom||'Home')}</td><td>${esc(d.destTo)||'-'}${d.tour?' ( Tour)':''}</td>
       <td class="r">${lc}</td><td class="r">${d.ta?d.ta:'-'}</td><td class="r">${d.da||0}</td><td class="r">${d.hotel?d.hotel:'-'}</td><td class="r">${t}</td></tr>`;});
-  html+=`<tr class="grand"><td colspan="7" class="r">TOTAL EXPENSES</td><td class="r">${grand.toFixed(2)}</td></tr>
-    <tr><td colspan="7" class="r">ADVANCE TAKEN</td><td class="r">00</td></tr>
-    <tr><td colspan="7" class="r">RECEIVABLE AMOUNT</td><td class="r">00</td></tr></tbody></table>
+  html+=`<tr class="grand"><td colspan="7" class="r">TOTAL EXPENSES :</td><td class="r">${grand.toFixed(2)}</td></tr>
+    <tr><td colspan="7" class="r"><b>ADVANCE TAKEN :</b></td><td class="r">00</td></tr>
+    <tr><td colspan="7" class="r"><b>RECEIVABLE AMOUNT :</b></td><td class="r">00</td></tr></tbody></table>
+    <div class="summary-note"><b>In words: ${numWords(grand)}</b></div>
     ${signRow()}</div>`;
 
-  /* LOCAL CONVEYANCE — following page(s), existing columns retained */
-  const perPage=6;
+  /* LOCAL CONVEYANCE */
+  const perPage=3;
   for(let i=0;i<use.length;i+=perPage){
     const chunk=use.slice(i,i+perPage);
-    const monthLabel=chunk[0]&&chunk[0].date?new Date(chunk[0].date+'T00:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}).toUpperCase():'';
-    html+=`<div class="sheet">${headerLocal()}<div class="doctitle">LOCAL CONVEYANCE BILLS${monthLabel?' - '+monthLabel:''}</div>`;
+    html+=`<div class="sheet">${headerLocal()}<div class="doctitle local-title">LOCAL CONVEYANCE BILLS${monthLabel?' - '+monthLabel:''}</div>`;
     chunk.forEach(d=>{
-      html+=`<div class="lc-block"><div class="lc-line"><b>Date: ${fmtLong(d.date)}</b><span>Local Conveyance</span></div>
-        <div class="lc-words">In Words: ${numWords(dayTotal(d))}</div>
-        <table class="pt"><thead><tr><th>Date</th><th>From</th><th>To</th><th>Vehicle</th><th>Amount</th></tr></thead><tbody>`;
-      d.legs.filter(l=>l.from&&l.to).forEach(l=>{html+=`<tr><td class="c">${fmt(d.date)}</td><td>${esc(l.from)}</td><td>${esc(l.to)}</td><td class="c">${esc(l.vehicle)}</td><td class="r">${(+l.amt||0).toFixed(2)}</td></tr>`;});
-      html+=`<tr class="tot"><td colspan="4" class="r">Total</td><td class="r">${dayTotal(d).toFixed(2)}</td></tr></tbody></table></div>`;
+      html+=`<div class="lc-block"><div class="lc-line"><b>Date: ${fmtLong(d.date)} | Local Conveyance</b></div>
+        <table class="pt"><tbody>`;
+      d.legs.filter(l=>l.from&&l.to).forEach(l=>{
+        html+=`<tr><td>${esc(l.from)}</td><td>${esc(l.to)}</td><td class="c">${esc(l.vehicle)}</td><td class="r">${(+l.amt||0).toFixed(2)}</td></tr>`;
+      });
+      html+=`<tr class="tot"><td colspan="3" class="r">Total:</td><td class="r">${dayTotal(d).toFixed(2)}</td></tr></tbody></table>
+        <div class="lc-words">In Words: <b>${numWords(dayTotal(d))}</b></div></div>`;
     });
-    const pageLC=chunk.reduce((s,d)=>s+dayTotal(d),0);
-    html+=`<table class="pt"><tbody><tr class="grand"><td class="r" style="width:80%">GRAND TOTAL</td><td class="r">${pageLC.toFixed(2)}</td></tr></tbody></table>`;
     html+=signRow()+`</div>`;
   }
   PA.innerHTML=html;return true;
