@@ -82,7 +82,7 @@
   .ph .addr{font-size:11px;color:#555;margin-top:3px;}
   .ph .logo{display:none;}
   .doctitle{text-align:center;font-size:13px;font-weight:bold;text-decoration:none;margin:9px 0 7px;letter-spacing:1.5px;}
-  .doctitle.local-title{text-decoration:underline;}
+  .doctitle.local-title{text-decoration:none;}
   .doctitle.tour-title{text-decoration:none;}
   .lc-block{margin-bottom:11px;}
   .lc-line{display:flex;justify-content:flex-start;gap:7px;font-size:12px;border:0;padding:3px 0;}
@@ -102,6 +102,12 @@
   .summary-note{font-size:11px;font-style:italic;margin:5px 0;text-align:right;}
   .pgnote{display:none!important;}
   .sheet{padding:0;}
+  .sheet.local-sheet{height:277mm;min-height:277mm;box-sizing:border-box;display:flex;flex-direction:column;page-break-after:always;overflow:hidden;}
+  .sheet.local-sheet:last-child{page-break-after:auto;}
+  .local-bills{flex:0 0 auto;}
+  .sheet.local-sheet .sign-row{margin-top:auto;padding-top:5px;}
+  .local-measure{position:fixed;left:-10000px;top:0;visibility:hidden;width:188mm;box-sizing:border-box;}
+  .local-measure .sign-row{margin-top:0;}
   .doctitle{font-size:15px;margin:12px 0 10px;}
   .meta-tbl{font-size:11.5px;margin:8px 0 12px;}
   table.pt{font-size:10.5px;}
@@ -425,6 +431,48 @@ function signRow(){return `<div class="sign-row">${profile.signs.map(s=>`<div cl
 function headerLocal(){return `<div class="ph"><div class="co">${esc(profile.cname)}</div><div class="addr">${esc(profile.caddr1)}</div></div>`;}
 function headerTour(){return `<div class="ph"><div class="co">${esc(profile.cname)}</div><div class="addr">${esc(profile.caddr2)}</div></div>`;}
 
+function makeLocalBillBlock(d){
+  let block=`<div class="lc-block"><div class="lc-line"><b>Date: ${fmtLong(d.date)} | Local Conveyance</b></div>
+    <table class="pt"><tbody>`;
+  d.legs.filter(l=>l.from&&l.to).forEach(l=>{
+    block+=`<tr><td>${esc(l.from)}</td><td>${esc(l.to)}</td><td class="c">${esc(l.vehicle)}</td><td class="r">${(+l.amt||0).toFixed(2)}</td></tr>`;
+  });
+  block+=`<tr class="tot"><td colspan="3" class="r">Total:</td><td class="r">${dayTotal(d).toFixed(2)}</td></tr></tbody></table>
+    <div class="lc-words">In Words: <b>${numWords(dayTotal(d))}</b></div></div>`;
+  return block;
+}
+
+function paginateLocalBills(use, monthLabel){
+  const blocks=use.map(d=>makeLocalBillBlock(d));
+  const measure=document.createElement('div');
+  measure.className='sheet local-measure';
+  measure.innerHTML=`${headerLocal()}<div class="doctitle local-title">LOCAL CONVEYANCE BILLS${monthLabel?' - '+monthLabel:''}</div><div class="local-bills"></div>${signRow()}`;
+  document.body.appendChild(measure);
+  const billBox=measure.querySelector('.local-bills');
+  const maxHeight=277*96/25.4;
+  const pages=[];
+  let current=[];
+  function fits(candidate){
+    billBox.innerHTML=candidate.join('');
+    return measure.scrollHeight<=maxHeight;
+  }
+  blocks.forEach(block=>{
+    const trial=current.concat(block);
+    if(current.length && !fits(trial)){
+      pages.push(current);
+      current=[block];
+    }else{
+      current=trial;
+    }
+  });
+  if(current.length)pages.push(current);
+  measure.remove();
+
+  return pages.map(page=>`<div class="sheet local-sheet">${headerLocal()}
+    <div class="doctitle local-title">LOCAL CONVEYANCE BILLS${monthLabel?' - '+monthLabel:''}</div>
+    <div class="local-bills">${page.join('')}</div>${signRow()}</div>`).join('');
+}
+
 function buildPrint(){
   const PA=document.getElementById('print-area');
   const dated=days.filter(d=>d.date&&dayTotal(d)>0).sort((a,b)=>a.date.localeCompare(b.date));
@@ -453,22 +501,7 @@ function buildPrint(){
     <div class="summary-note"><b>In words: ${numWords(grand)}</b></div>
     ${signRow()}</div>`;
 
-  /* LOCAL CONVEYANCE */
-  const perPage=3;
-  for(let i=0;i<use.length;i+=perPage){
-    const chunk=use.slice(i,i+perPage);
-    html+=`<div class="sheet">${headerLocal()}<div class="doctitle local-title">LOCAL CONVEYANCE BILLS${monthLabel?' - '+monthLabel:''}</div>`;
-    chunk.forEach(d=>{
-      html+=`<div class="lc-block"><div class="lc-line"><b>Date: ${fmtLong(d.date)} | Local Conveyance</b></div>
-        <table class="pt"><tbody>`;
-      d.legs.filter(l=>l.from&&l.to).forEach(l=>{
-        html+=`<tr><td>${esc(l.from)}</td><td>${esc(l.to)}</td><td class="c">${esc(l.vehicle)}</td><td class="r">${(+l.amt||0).toFixed(2)}</td></tr>`;
-      });
-      html+=`<tr class="tot"><td colspan="3" class="r">Total:</td><td class="r">${dayTotal(d).toFixed(2)}</td></tr></tbody></table>
-        <div class="lc-words">In Words: <b>${numWords(dayTotal(d))}</b></div></div>`;
-    });
-    html+=signRow()+`</div>`;
-  }
+  html+=paginateLocalBills(use,monthLabel);
   PA.innerHTML=html;return true;
 }
 function doPrint(){saveBillMeta();if(buildPrint())setTimeout(function(){if(window.AndroidPrint){AndroidPrint.printBill();}else{window.print();}},60);}
