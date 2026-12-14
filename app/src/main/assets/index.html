@@ -106,8 +106,8 @@
   .sheet.local-sheet:last-child{page-break-after:auto;}
   .local-bills{flex:0 0 auto;}
   .sheet.local-sheet .sign-row{margin-top:auto;padding-top:5px;}
-  .local-measure{position:fixed;left:-10000px;top:0;visibility:hidden;width:188mm;box-sizing:border-box;}
-  .local-measure .sign-row{margin-top:0;}
+  .local-measure{position:fixed;left:-10000px;top:0;visibility:hidden;width:188mm;height:277mm;min-height:277mm;box-sizing:border-box;display:flex;flex-direction:column;overflow:visible;}
+  .local-measure .sign-row{margin-top:auto;padding-top:5px;}
   .doctitle{font-size:15px;margin:12px 0 10px;}
   .meta-tbl{font-size:11.5px;margin:8px 0 12px;}
   table.pt{font-size:10.5px;}
@@ -396,7 +396,7 @@ function setLeg(i,k,v){const d=days[activeDay];d.legs[i][k]=v;const l=d.legs[i];
   updatePill();
 }
 function updatePill(){const p=document.querySelector('#day-editor .pill');if(p)p.textContent='মোট ৳'+dayTotal(days[activeDay]);}
-function addLeg(){days[activeDay].legs.push(newLeg());persist();renderDay();}
+function addLeg(){const legs=days[activeDay].legs;const next=newLeg();next.from=legs.length?(legs[legs.length-1].to||''):'';days[activeDay].legs.push(next);persist();renderDay();}
 function delLeg(i){days[activeDay].legs.splice(i,1);if(!days[activeDay].legs.length)days[activeDay].legs.push(newLeg());persist();renderDay();}
 function dupDay(){const copy=JSON.parse(JSON.stringify(days[activeDay]));copy.date='';
   days.splice(activeDay+1,0,copy);activeDay++;persist();renderDay();toast('দিন কপি হয়েছে — তারিখ দিন');}
@@ -445,16 +445,19 @@ function makeLocalBillBlock(d){
 function paginateLocalBills(use, monthLabel){
   const blocks=use.map(d=>makeLocalBillBlock(d));
   const measure=document.createElement('div');
-  measure.className='sheet local-measure';
+  measure.className='sheet local-sheet local-measure';
   measure.innerHTML=`${headerLocal()}<div class="doctitle local-title">LOCAL CONVEYANCE BILLS${monthLabel?' - '+monthLabel:''}</div><div class="local-bills"></div>${signRow()}`;
   document.body.appendChild(measure);
   const billBox=measure.querySelector('.local-bills');
-  const maxHeight=277*96/25.4;
+  const approval=measure.querySelector('.sign-row');
   const pages=[];
   let current=[];
   function fits(candidate){
     billBox.innerHTML=candidate.join('');
-    return measure.scrollHeight<=maxHeight;
+    const billBottom=billBox.getBoundingClientRect().bottom;
+    const approvalTop=approval.getBoundingClientRect().top;
+    const pageBottom=measure.getBoundingClientRect().bottom;
+    return billBottom<=approvalTop-8 && approval.getBoundingClientRect().bottom<=pageBottom;
   }
   blocks.forEach(block=>{
     const trial=current.concat(block);
