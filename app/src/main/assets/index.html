@@ -77,10 +77,10 @@
     .sheet:last-child{page-break-after:auto;}
   }
   .sheet{font-family:"Times New Roman",Georgia,serif;color:#000;background:#fff;}
-  .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #c0121a;padding-bottom:7px;margin-bottom:4px;}
-  .ph .co{font-size:18px;font-weight:bold;color:#c0121a;letter-spacing:.5px;}
-  .ph .addr{font-size:10px;color:#333;margin-top:1px;}
-  .ph .logo{font-size:20px;font-weight:bold;color:#fff;background:#c0121a;padding:5px 11px;border-radius:5px;}
+  .ph{display:block;text-align:center;border:0;padding:0 0 8px;margin:0 0 8px;}
+  .ph .co{font-size:19px;font-weight:bold;color:#a51d22;letter-spacing:.3px;}
+  .ph .addr{font-size:11px;color:#555;margin-top:3px;}
+  .ph .logo{display:none;}
   .doctitle{text-align:center;font-size:13px;font-weight:bold;text-decoration:underline;margin:9px 0 7px;letter-spacing:1.5px;}
   .lc-block{margin-bottom:11px;}
   .lc-line{display:flex;justify-content:space-between;font-size:12px;border-bottom:1px dotted #999;padding:3px 0;}
@@ -98,7 +98,17 @@
   .meta-tbl td{padding:3px 5px;border:1px solid #bbb;}
   .meta-tbl td.lbl{font-weight:bold;width:14%;background:#f7f7f7;}
   .summary-note{font-size:11px;font-style:italic;margin:5px 0;}
-  .pgnote{text-align:right;font-size:9px;color:#555;margin-top:5px;}
+  .pgnote{display:none!important;}
+  .sheet{padding:0;}
+  .doctitle{font-size:15px;margin:12px 0 10px;}
+  .meta-tbl{font-size:11.5px;margin:8px 0 12px;}
+  table.pt{font-size:10.5px;}
+  table.pt th,table.pt td{padding:4px 5px;}
+  .lc-block{margin-bottom:14px;}
+  .lc-line{font-size:12px;}
+  .lc-words{text-align:right;font-size:11px;}
+  .sign-row{margin-top:48px;color:#172f4d;font-weight:bold;}
+  .sign-row .sb{border-top:1px dashed #172f4d;padding-top:5px;}
 </style>
 </head>
 <body>
@@ -410,31 +420,19 @@ function fmtShort(d){if(!d)return'';const p=d.split('-');return p[2]+'/'+p[1];}
 
 /* print */
 function signRow(){return `<div class="sign-row">${profile.signs.map(s=>`<div class="sb">${esc(s)}</div>`).join('')}</div>`;}
-function headerLocal(){return `<div class="ph"><div><div class="co">${esc(profile.cname)}</div><div class="addr">${esc(profile.caddr1)}</div></div><div class="logo">${esc((profile.clogo||'RD').slice(0,4))}</div></div>`;}
-function headerTour(){return `<div class="ph"><div><div class="co">${esc(profile.cname)}</div><div class="addr">${esc(profile.caddr2)}</div></div><div class="logo">${esc((profile.clogo||'RD').slice(0,4))}</div></div>`;}
+function headerLocal(){return `<div class="ph"><div class="co">${esc(profile.cname)}</div><div class="addr">${esc(profile.caddr1)}</div></div>`;}
+function headerTour(){return `<div class="ph"><div class="co">${esc(profile.cname)}</div><div class="addr">${esc(profile.caddr2)}</div></div>`;}
 
 function buildPrint(){
   const PA=document.getElementById('print-area');
   const dated=days.filter(d=>d.date&&dayTotal(d)>0).sort((a,b)=>a.date.localeCompare(b.date));
   const use=dated.length?dated:days.filter(d=>dayTotal(d)>0);
   if(!use.length){toast('অন্তত একটি দিনের তারিখ ও ভাড়া দিন');return false;}
-  let html='';const perPage=6;
-  const totalPages=Math.ceil(use.length/perPage)+1;let pageNo=0;
-  for(let i=0;i<use.length;i+=perPage){
-    pageNo++;const chunk=use.slice(i,i+perPage);
-    html+=`<div class="sheet">${headerLocal()}<div class="doctitle">LOCAL CONVEYANCE BILLS</div>`;
-    chunk.forEach(d=>{
-      html+=`<div class="lc-block"><div class="lc-line"><b>Date: ${fmtLong(d.date)}</b><span>Local Conveyance</span></div>
-        <div class="lc-words">In Words: ${numWords(dayTotal(d))}</div>
-        <table class="pt"><thead><tr><th>Date</th><th>From</th><th>To</th><th>Vehicle</th><th>Amount</th></tr></thead><tbody>`;
-      d.legs.filter(l=>l.from&&l.to).forEach(l=>{html+=`<tr><td class="c">${fmt(d.date)}</td><td>${esc(l.from)}</td><td>${esc(l.to)}</td><td class="c">${esc(l.vehicle)}</td><td class="r">${(+l.amt||0).toFixed(2)}</td></tr>`;});
-      html+=`<tr class="tot"><td colspan="4" class="r">Total</td><td class="r">${dayTotal(d).toFixed(2)}</td></tr></tbody></table></div>`;
-    });
-    const pageLC=chunk.reduce((s,d)=>s+dayTotal(d),0);
-    html+=`<table class="pt"><tbody><tr class="grand"><td class="r" style="width:80%">GRAND TOTAL (এই পেজ)</td><td class="r">${pageLC.toFixed(2)}</td></tr></tbody></table>`;
-    html+=signRow()+`<div class="pgnote">Page ${pageNo} of ${totalPages}</div></div>`;
-  }
+
+  let html='';
   const grand=use.reduce((s,d)=>s+dayTotal(d)+(+d.ta||0)+(+d.da||0)+(+d.hotel||0),0);
+
+  /* TOUR BILL — first page */
   html+=`<div class="sheet">${headerTour()}<div class="doctitle">TOUR BILL</div>
     <table class="meta-tbl">
       <tr><td class="lbl">Name</td><td>${esc(profile.name)}</td><td class="lbl">Date</td><td>${fmtLong(gv('submit-date'))}</td></tr>
@@ -447,9 +445,27 @@ function buildPrint(){
     html+=`<tr><td class="c">${fmt(d.date)}</td><td>${esc(d.destFrom||'Home')}</td><td>${esc(d.destTo)||'-'}${d.tour?' ( Tour)':''}</td>
       <td class="r">${lc}</td><td class="r">${d.ta?d.ta:'-'}</td><td class="r">${d.da||0}</td><td class="r">${d.hotel?d.hotel:'-'}</td><td class="r">${t}</td></tr>`;});
   html+=`<tr class="grand"><td colspan="7" class="r">TOTAL EXPENSES</td><td class="r">${grand.toFixed(2)}</td></tr>
-    <tr><td colspan="7" class="r">ADVANCE TAKEN</td><td class="r">0.00</td></tr>
-    <tr><td colspan="7" class="r">RECEIVABLE AMOUNT</td><td class="r">0.00</td></tr></tbody></table>
-    ${signRow()}<div class="pgnote">Page ${totalPages} of ${totalPages} — Summary</div></div>`;
+    <tr><td colspan="7" class="r">ADVANCE TAKEN</td><td class="r">00</td></tr>
+    <tr><td colspan="7" class="r">RECEIVABLE AMOUNT</td><td class="r">00</td></tr></tbody></table>
+    ${signRow()}</div>`;
+
+  /* LOCAL CONVEYANCE — following page(s), existing columns retained */
+  const perPage=6;
+  for(let i=0;i<use.length;i+=perPage){
+    const chunk=use.slice(i,i+perPage);
+    const monthLabel=chunk[0]&&chunk[0].date?new Date(chunk[0].date+'T00:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}).toUpperCase():'';
+    html+=`<div class="sheet">${headerLocal()}<div class="doctitle">LOCAL CONVEYANCE BILLS${monthLabel?' - '+monthLabel:''}</div>`;
+    chunk.forEach(d=>{
+      html+=`<div class="lc-block"><div class="lc-line"><b>Date: ${fmtLong(d.date)}</b><span>Local Conveyance</span></div>
+        <div class="lc-words">In Words: ${numWords(dayTotal(d))}</div>
+        <table class="pt"><thead><tr><th>Date</th><th>From</th><th>To</th><th>Vehicle</th><th>Amount</th></tr></thead><tbody>`;
+      d.legs.filter(l=>l.from&&l.to).forEach(l=>{html+=`<tr><td class="c">${fmt(d.date)}</td><td>${esc(l.from)}</td><td>${esc(l.to)}</td><td class="c">${esc(l.vehicle)}</td><td class="r">${(+l.amt||0).toFixed(2)}</td></tr>`;});
+      html+=`<tr class="tot"><td colspan="4" class="r">Total</td><td class="r">${dayTotal(d).toFixed(2)}</td></tr></tbody></table></div>`;
+    });
+    const pageLC=chunk.reduce((s,d)=>s+dayTotal(d),0);
+    html+=`<table class="pt"><tbody><tr class="grand"><td class="r" style="width:80%">GRAND TOTAL</td><td class="r">${pageLC.toFixed(2)}</td></tr></tbody></table>`;
+    html+=signRow()+`</div>`;
+  }
   PA.innerHTML=html;return true;
 }
 function doPrint(){saveBillMeta();if(buildPrint())setTimeout(function(){if(window.AndroidPrint){AndroidPrint.printBill();}else{window.print();}},60);}
