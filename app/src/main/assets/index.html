@@ -102,14 +102,11 @@
   .summary-note{font-size:11px;font-style:italic;margin:5px 0;text-align:right;}
   .pgnote{display:none!important;}
   .sheet{padding:0;}
-  .sheet.local-sheet{height:277mm;min-height:277mm;box-sizing:border-box;display:flex;flex-direction:column;page-break-after:always;overflow:hidden;}
+  .sheet.local-sheet{height:276mm;min-height:276mm;box-sizing:border-box;display:flex;flex-direction:column;page-break-after:always;overflow:hidden;}
   .sheet.local-sheet:last-child{page-break-after:auto;}
   .local-bills{flex:0 0 auto;}
-  .sheet.local-sheet .sign-row{margin-top:auto;padding-top:5px;}
-  .sheet.local-sheet .lc-block{break-inside:avoid;page-break-inside:avoid;}
-  .sheet.local-sheet .local-bills{min-height:0;}
-  .local-measure{position:fixed;left:-10000px;top:0;visibility:hidden;width:188mm;height:277mm;min-height:277mm;box-sizing:border-box;display:flex;flex-direction:column;overflow:visible;}
-  .local-measure .sign-row{margin-top:auto;padding-top:5px;}
+  .sheet.local-sheet .sign-row{margin-top:auto;padding-top:10px;}
+  .local-measure{position:absolute;left:-10000px;top:0;visibility:hidden;width:188mm;display:block;font-family:"Times New Roman",Georgia,serif;}
   .doctitle{font-size:15px;margin:12px 0 10px;}
   .meta-tbl{font-size:11.5px;margin:8px 0 12px;}
   table.pt{font-size:10.5px;}
@@ -335,4 +332,8 @@ function saveFareDefaults(){fareDef={da:+gv('def-da')||0,daTour:+gv('def-da-tour
 
 /* day editor */
 function renderDayNav(){
-  const nav=document.getElementById('daynav');na
+  const nav=document.getElementById('daynav');nav.innerHTML='';
+  days.forEach((d,i)=>{const b=document.createElement('button');
+    b.textContent=d.date?fmtShort(d.date):('দিন '+(i+1));
+    if(i===activeDay)b.classList.add('active');
+    b.onclick=()=>{activeDay=i;renderDay(
